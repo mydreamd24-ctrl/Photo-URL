@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="website-title">My Website</title>
+    <style>
+        body { margin: 0; background-color: #e9ecef; font-family: 'Roboto', sans-serif; padding: 20px; box-sizing: border-box; }
+        .main-container { width: 100%; max-width: 800px; margin: 0 auto; position: relative; }
+
+        .menu-icon { position: absolute; top: 10px; left: 10px; z-index: 1010; cursor: pointer; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 50%; }
+        .menu-icon svg { width: 24px; height: 24px; stroke: white; }
+        .token-balance-container { position: absolute; top: 10px; right: 10px; z-index: 10; background-color: rgba(74, 20, 140, 0.8); color: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+        
+        .sidenav { height: 100%; width: 0; position: fixed; z-index: 2000; top: 0; left: 0; background-color: #111; overflow-x: hidden; transition: 0.5s; padding-top: 60px; }
+        .sidenav a { padding: 10px 15px; text-decoration: none; font-size: 18px; color: #818181; display: block; }
+        .sidenav a:hover { color: #f1f1f1; }
+        .sidenav .close-btn { position: absolute; top: 0; right: 25px; font-size: 36px; color: #818181; text-decoration: none; }
+        #sidenav-user-email { color: #fff; padding: 10px 15px; font-weight: bold; border-bottom: 1px solid #444; }
+
+        .slider-container { width: 100%; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); height: 250px; background-color: #fff; }
+        .slider-wrapper { display: flex; width: 300%; height: 100%; transition: transform 0.8s ease-in-out; }
+        .slide { width: 33.333%; height: 100%; flex-shrink: 0; }
+        .ad-spot { width: 100%; max-width: 800px; margin: 20px auto; text-align: center; min-height: 50px; display: flex; justify-content: center; }
+        
+        .content-area, .pricing-section { width: 100%; max-width: 800px; margin: 20px auto 0; text-align: center; padding: 30px 20px; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); box-sizing: border-box; }
+        
+        #upload-container h1 { font-size: 32px; font-weight: 700; color: #333; margin: 0 0 25px; }
+        .options-container { display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; max-width: 450px; margin: 0 auto 25px; }
+        .options-container select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+        .choose-images-button { background-color: #0d6efd; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold; width: 100%; max-width: 450px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+        
+        #progress-container { display: none; max-width: 450px; margin: 20px auto; padding: 20px; border: 2px dashed #0d6efd; border-radius: 10px; }
+        .links-container { margin-top: 20px; text-align: left; max-width: 500px; margin: 20px auto 0; display: none; }
+        .link-item { margin-bottom: 15px; }
+        .link-item .link-box { display: flex; }
+        .link-item input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px 0 0 8px; font-size: 14px; border-right: none; background-color: #f8f9fa; }
+        .link-item button { padding: 10px 15px; border: 1px solid #ccc; background-color: #e9ecef; border-radius: 0 8px 8px 0; cursor: pointer; }
+
+        .pricing-section { padding-top: 0; }
+        .plan-card { background-color: #4a148c; color: white; padding: 25px 20px; border-radius: 15px; margin-bottom: 20px; cursor: pointer; transition: transform 0.3s ease; }
+        .plan-card:hover { transform: translateY(-5px); }
+        
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); }
+        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 25px; border-radius: 10px; width: 90%; max-width: 400px; position: relative; }
+        .modal-close-button { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .form-group { margin-bottom: 15px; }
+        .form-group input { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .modal-button { width: 100%; padding: 12px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; background-color: #0d6efd; color: white; }
+        .switch-form-link { text-align: center; margin-top: 15px; }
+        .switch-form-link a { color: #0d6efd; cursor: pointer; }
+        
+        #payment-modal-overlay .modal-content { 
+            padding: 0; 
+            /* Added for better scroll handling if content overflows */
+            max-height: 90vh; /* Limit height to 90% of viewport height */
+            overflow-y: auto; /* Enable scrolling for the modal content itself */
+        }
+        .bkash-header { padding: 15px; text-align: center; border-bottom: 1px solid #eee; }
+        #payment-banner-img { max-height: 40px; }
+        .bkash-body { padding: 20px; }
+        .bkash-amount { font-size: 32px; font-weight: bold; text-align: center; margin-bottom: 20px; }
+        .bkash-pink-box { 
+            background-color: #E2136E; 
+            color: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            /* Added for scrollable content within the pink box if needed */
+            /* overflow-y: auto; */ /* Enable scrolling for the pink box if it overflows */
+            /* max-height: 300px; */ /* Example max-height for pink box */
+        }
+        .bkash-pink-box h3 { margin: 0 0 15px; text-align: center; font-size: 18px; }
+        .bkash-pink-box input { width: 100%; padding: 12px; border-radius: 8px; border: none; margin-bottom: 15px; box-sizing: border-box; text-align: center; }
+        .bkash-instructions { list-style: none; padding: 0; font-size: 14px; text-align: left; margin-bottom: 15px; /* Added margin to separate from button */ }
+        .bkash-instructions li { margin-bottom: 10px; }
+        .bkash-number-copy { display: flex; align-items: center; background: white; border-radius: 8px; padding: 5px; }
+        .bkash-number-copy span { color: #333; font-weight: bold; padding: 0 10px; flex-grow: 1; }
+        .bkash-number-copy button { background: #ddd; border: none; padding: 8px; border-radius: 5px; cursor: pointer; }
+        .verify-button { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; background-color: #d01166; color: white; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    
+    <div id="my-sidenav" class="sidenav">
+        <a href="javascript:void(0)" class="close-btn">&times;</a>
+        <div id="sidenav-user-email" style="display: none;"></div>
+        <a href="#" id="register-link">Register</a> <a href="#" id="login-link">Login</a> <a href="#" id="my-tokens-link">My Tokens</a> <a href="#" id="usage-history-link">Usage History</a> <a href="#" id="logout-link" style="display: none;">Logout</a>
+    </div>
+
+    <div class="main-container">
+        <div class="menu-icon" id="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></div>
+        <div class="token-balance-container">Balance: <span id="token-balance">0</span> Tokens</div>
+        <div class="slider-container"><div class="slider-wrapper"><div class="slide" id="slide1"></div> <div class="slide" id="slide2"></div> <div class="slide" id="slide3"></div></div></div>
+    </div>
+
+    <div id="ad-spot-middle" class="ad-spot"></div>
+
+    <div class="content-area">
+        <div id="upload-section">
+            <h1 id="upload-header">Post your images here</h1>
+            <div id="upload-container">
+                <div class="options-container">
+                    <select id="resize-options"><option value="">Do not resize</option></select>
+                    <select id="expiration-options"><option value="">No expiration</option></select>
+                </div>
+                <input type="file" id="image-input" accept="image/*" style="display: none;">
+                <button class="choose-images-button" id="custom-upload-button">Choose images</button>
+            </div>
+            <div id="progress-container"><div id="file-name"></div><div style="background-color: #e9ecef; border-radius: 20px;"><div id="progress-bar" class="progress-bar"></div></div></div>
+            <div class="links-container" id="links-container"></div>
+        </div>
+    </div>
+    
+    <div class="pricing-section">
+         <h2 id="plans-header">Our Affordable Plans</h2>
+        <div class="plan-card free-token-notice">You can use 10 tokens for free</div>
+        <div class="plan-card" data-plan="1-Month Plan" data-price="50"><h3>1-Month Plan</h3><div>50 Taka</div></div>
+        <div class="plan-card" data-plan="2-Month Plan" data-price="100"><h3>2-Month Plan</h3><div>100 Taka</div></div>
+        <div class="plan-card" data-plan="3-Month Plan" data-price="150"><h3>3-Month Plan</h3><div>150 Taka</div></div>
+        <div class="plan-card" data-plan="1-Year Plan" data-price="500"><h3>1-Year Plan</h3><div>500 Taka</div></div>
+    </div>
+
+    <div id="ad-spot-bottom" class="ad-spot">
+        <script type="text/javascript">
+            atOptions = { 'key' : 'f7cd179901860f6898c00ce82013040d', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/f7cd179901860f6898c00ce82013040d/invoke.js"></script>
+    </div>
+
+    <div id="register-login-modal" class="modal-overlay"></div>
+    <div id="payment-modal-overlay" class="modal-overlay"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = { apiKey: "AIzaSyDGvlFAh8VE3rQJQ4xmkgumTJjoYw-hzHk", authDomain: "stylezone24-cf067.firebaseapp.com", projectId: "stylezone24-cf067", storageBucket: "stylezone24-cf067.appspot.com", messagingSenderId: "2467516999", appId: "1:2467516999:web:a14328f6a66d49b6dd5762" };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        function setContent(el, code) {
+            if(!el || !code) return;
+            if(code.startsWith('http')) { el.innerHTML = `<img src="${code}" style="width:100%;height:100%;object-fit:cover;">`; } 
+            else {
+                el.innerHTML = code;
+                Array.from(el.querySelectorAll("script")).forEach(oldScript => {
+                    const newScript = document.createElement("script");
+                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                    newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                    oldScript.parentNode.replaceChild(newScript, oldScript);
+                });
+            }
+        }
+        
+        database.ref('parvezdatabase').on('value', s => { 
+            const d = s.val(); 
+            if(d) { 
+                setContent(document.getElementById('slide1'), d.banner1_code); 
+                setContent(document.getElementById('slide2'), d.banner2_code); 
+                setContent(document.getElementById('slide3'), d.banner3_code); 
+                setContent(document.getElementById('ad-spot-middle'), d.ad_spot_code);
+            }
+        });
+        
+        let paymentBannerUrl = "https://logowik.com/content/uploads/images/bkash-new-logo-20212704.jpg";
+        let paymentNumber = "01749799622";
+        database.ref('website_settings').on('value', snapshot => { 
+            const settings = snapshot.val();
+            if(settings) {
+                document.title = settings.title || 'My Website';
+                document.getElementById('upload-header').textContent = settings.uploadHeader || 'Post your images here';
+                document.getElementById('plans-header').textContent = settings.plansHeader || 'Our Affordable Plans';
+                paymentBannerUrl = settings.paymentBannerUrl || paymentBannerUrl;
+                paymentNumber = settings.paymentNumber || paymentNumber;
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentIndex = 0;
+            setInterval(() => { const wrapper = document.querySelector('.slider-wrapper'); if(wrapper) { wrapper.style.transform = `translateX(-${(currentIndex++ % 3) * 100 / 3}%)`; } }, 5000);
+            
+            const sidenav = document.getElementById('my-sidenav'), menuIcon = document.getElementById('menu-icon'), closeBtn = document.querySelector('.sidenav .close-btn');
+            const tokenBalanceSpan = document.getElementById('token-balance'), customUploadButton = document.getElementById('custom-upload-button'), imageInput = document.getElementById('image-input');
+            const uploadContainer = document.getElementById('upload-container'), progressContainer = document.getElementById('progress-container'), linksContainer = document.getElementById('links-container');
+            const pricingSection = document.querySelector('.pricing-section');
+
+            const encodeEmail = email => email.replace(/\./g, ',');
+            const isUserLoggedIn = () => localStorage.getItem('currentUser') !== null;
+            const getCurrentUser = () => localStorage.getItem('currentUser');
+            const login = email => { localStorage.setItem('currentUser', email); updateUI(true); };
+            const logout = () => { localStorage.removeItem('currentUser'); updateUI(false); };
+            
+            const updateUI = (isLoggedIn) => {
+                const email = getCurrentUser();
+                document.getElementById('sidenav-user-email').style.display = isLoggedIn ? 'block' : 'none';
+                if(isLoggedIn) document.getElementById('sidenav-user-email').textContent = email;
+                document.getElementById('register-link').style.display = isLoggedIn ? 'none' : 'block';
+                document.getElementById('login-link').style.display = isLoggedIn ? 'none' : 'block';
+                document.getElementById('logout-link').style.display = isLoggedIn ? 'block' : 'none';
+                updateTokenBalance();
+            };
+
+            menuIcon.onclick = () => sidenav.style.width = '250px';
+            closeBtn.onclick = () => sidenav.style.width = '0';
+
+            const updateTokenBalance = () => {
+                if(isUserLoggedIn()){
+                    database.ref('users/' + encodeEmail(getCurrentUser()) + '/tokens').on('value', snap => { tokenBalanceSpan.textContent = snap.val() !== null ? snap.val() : 0; });
+                } else {
+                    const guestTokens = localStorage.getItem('guestTokens');
+                    if (guestTokens === null) { localStorage.setItem('guestTokens', 10); tokenBalanceSpan.textContent = 10; }
+                    else { tokenBalanceSpan.textContent = guestTokens; }
+                }
+            };
+            
+            if(isUserLoggedIn()) updateUI(true); else updateTokenBalance();
+
+            const regLogModal = document.getElementById('register-login-modal');
+            const showAuthModal = (view) => {
+                regLogModal.innerHTML = `
+                    <div class="modal-content">
+                        <span class="modal-close-button">&times;</span>
+                        <div style="display:${view==='register'?'block':'none'}">
+                            <h2>Register</h2>
+                            <form id="register-form"><div class="form-group"><input type="email" id="reg-email" placeholder="Email" required></div><div class="form-group"><input type="password" id="reg-password" placeholder="Password" required></div><button type="submit" class="modal-button">Register</button></form>
+                            <p class="switch-form-link">Already have an account? <a href="#" id="show-login-view">Login</a></p>
+                        </div>
+                        <div style="display:${view==='login'?'block':'none'}">
+                            <h2>Login</h2>
+                            <form id="login-form"><div class="form-group"><input type="email" id="login-email" placeholder="Email" required></div><div class="form-group"><input type="password" id="login-password" placeholder="Password" required></div><button type="submit" class="modal-button">Login</button></form>
+                            <p class="switch-form-link">No account? <a href="#" id="show-register-view">Register</a></p>
+                        </div>
+                    </div>`;
+                regLogModal.style.display = 'block';
+                regLogModal.querySelector('.modal-close-button').onclick = () => regLogModal.style.display = 'none';
+                regLogModal.querySelector('#show-login-view').onclick = (e) => { e.preventDefault(); showAuthModal('login'); };
+                regLogModal.querySelector('#show-register-view').onclick = (e) => { e.preventDefault(); showAuthModal('register'); };
+                
+                document.getElementById('register-form').onsubmit = e => {
+                    e.preventDefault();
+                    const email = document.getElementById('reg-email').value;
+                    database.ref('users/' + encodeEmail(email)).once('value', snapshot => {
+                        if(snapshot.exists()){ alert('User already exists.'); } 
+                        else {
+                            database.ref('users/' + encodeEmail(email)).set({ password: document.getElementById('reg-password').value, tokens: 10, usageHistory: 0 });
+                            alert('Registration successful! Please log in.');
+                            showAuthModal('login');
+                        }
+                    });
+                };
+
+                document.getElementById('login-form').onsubmit = e => {
+                    e.preventDefault();
+                    const email = document.getElementById('login-email').value;
+                    database.ref('users/' + encodeEmail(email)).once('value', snapshot => {
+                        const user = snapshot.val();
+                        if(user && user.password === document.getElementById('login-password').value) {
+                            login(email);
+                            regLogModal.style.display = 'none';
+                            alert('Login successful!');
+                        } else { alert('Invalid credentials.'); }
+                    });
+                };
+                sidenav.style.width = '0';
+            };
+            document.getElementById('register-link').onclick = e => { e.preventDefault(); showAuthModal('register'); };
+            document.getElementById('login-link').onclick = e => { e.preventDefault(); showAuthModal('login'); };
+            document.getElementById('logout-link').onclick = e => { e.preventDefault(); logout(); };
+            document.getElementById('my-tokens-link').onclick = e => { e.preventDefault(); updateTokenBalance(); alert(`Balance: ${tokenBalanceSpan.textContent} tokens.`); };
+            document.getElementById('usage-history-link').onclick = e => { e.preventDefault(); if(isUserLoggedIn()){ database.ref('users/'+encodeEmail(getCurrentUser())+'/usageHistory').once('value', s => alert(`You have used ${s.val()||0} tokens.`)); } else { alert(`You have used ${10 - parseInt(localStorage.getItem('guestTokens') || 10)} tokens.`); }};
+
+            const useToken = () => {
+                let balance = parseInt(tokenBalanceSpan.textContent);
+                if (balance <= 0) return false;
+                balance--;
+                if(isUserLoggedIn()) {
+                    let userRef = database.ref('users/' + encodeEmail(getCurrentUser()));
+                    userRef.child('tokens').set(balance);
+                    userRef.child('usageHistory').transaction(current => (current || 0) + 1);
+                } else {
+                    localStorage.setItem('guestTokens', balance);
+                }
+                tokenBalanceSpan.textContent = balance;
+                return true;
+            };
+
+            customUploadButton.addEventListener('click', () => {
+                if (parseInt(tokenBalanceSpan.textContent) > 0) imageInput.click();
+                else { alert('Your token balance is zero. Please purchase a plan.'); pricingSection.scrollIntoView({ behavior: 'smooth' }); }
+            });
+
+            imageInput.addEventListener('change', e => { if (e.target.files[0] && useToken()) uploadImage(e.target.files[0]); });
+
+            async function uploadImage(file) {
+                const formData = new FormData();
+                formData.append('image', file);
+                let url = `https://api.imgbb.com/1/upload?key=07bb6a485d95048a7add76d3207d44be`;
+                
+                uploadContainer.style.display = 'none';
+                progressContainer.style.display = 'block';
+                document.getElementById('file-name').textContent = `Uploading: ${file.name}`;
+                
+                try {
+                    const response = await fetch(url, { method: 'POST', body: formData });
+                    const result = await response.json();
+                    if(result.success) {
+                        displayLinks(result.data);
+                    } else { throw new Error(result.error.message); }
+                } catch (error) {
+                    alert(`Upload failed: ${error.message}`);
+                    resetUploader();
+                }
+            }
+
+            // --- পরিবর্তিত কোড ---
+            window.displayLinks = (data) => {
+                linksContainer.style.display = 'block';
+                progressContainer.style.display = 'none';
+
+                const viewerUrl = data.url_viewer;
+                const imageUrl = data.url;
+                const thumbUrl = data.thumb.url;
+                const deleteUrl = data.delete_url;
+
+                linksContainer.innerHTML = `
+                    <h2 style="text-align: center; color: #333; margin-bottom: 20px;">Upload completed!</h2>
+
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <a href="${viewerUrl}" target="_blank">
+                            <img src="${imageUrl}" style="max-width: 100%; max-height: 280px; border: 1px solid #ddd; border-radius: 8px; padding: 4px;">
+                        </a>
+                    </div>
+
+                    <div class="link-item">
+                        <label style="font-weight: bold; margin-bottom: 5px; display: block;">Link:</label>
+                        <div class="link-box">
+                            <input id="viewer-link" value="${viewerUrl}" readonly>
+                            <button onclick="copyToClipboard('viewer-link')">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="link-item">
+                        <label style="font-weight: bold; margin-bottom: 5px; display: block;">Direct link:</label>
+                        <div class="link-box">
+                            <input id="direct-link" value="${imageUrl}" readonly>
+                            <button onclick="copyToClipboard('direct-link')">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="link-item">
+                        <label style="font-weight: bold; margin-bottom: 5px; display: block;">Markdown:</label>
+                        <div class="link-box">
+                            <input id="markdown-link" value="![${data.title}](${imageUrl})" readonly>
+                            <button onclick="copyToClipboard('markdown-link')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="link-item">
+                        <label style="font-weight: bold; margin-bottom: 5px; display: block;">Thumbnail for forums:</label>
+                        <div class="link-box">
+                            <input id="thumb-forum-link" value="[url=${viewerUrl}][img]${thumbUrl}[/img][/url]" readonly>
+                            <button onclick="copyToClipboard('thumb-forum-link')">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="link-item">
+                        <label style="font-weight: bold; margin-bottom: 5px; display: block;">Thumbnail for websites:</label>
+                        <div class="link-box">
+                            <input id="thumb-html-link" value='<a href="${viewerUrl}" target="_blank"><img src="${thumbUrl}" alt="${data.title}"></a>' readonly>
+                            <button onclick="copyToClipboard('thumb-html-link')">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="link-item">
+                        <label style="font-weight: bold; margin-bottom: 5px; display: block;">Removal link:</label>
+                        <div class="link-box">
+                            <input id="delete-link" value="${deleteUrl}" readonly>
+                            <button onclick="copyToClipboard('delete-link')">Copy</button>
+                        </div>
+                    </div>
+
+                    <button class="choose-images-button" onclick="resetUploader()" style="margin-top: 25px;">Upload another image</button>
+                `;
+            };
+            // --- পরিবর্তিত কোড শেষ ---
+            
+            window.resetUploader = () => {
+                linksContainer.innerHTML = '';
+                linksContainer.style.display = 'none';
+                progressContainer.style.display = 'none';
+                uploadContainer.style.display = 'block';
+                imageInput.value = '';
+            };
+
+            window.copyToClipboard = (id) => {
+                const input = document.getElementById(id);
+                input.select(); 
+                input.setSelectionRange(0, 99999); // For mobile devices
+                document.execCommand('copy'); 
+                alert('Copied!');
+            };
+
+            const paymentModal = document.getElementById('payment-modal-overlay');
+            document.querySelectorAll('.plan-card:not(.free-token-notice)').forEach(card => {
+                card.addEventListener('click', () => {
+                    if(!isUserLoggedIn()) {
+                        alert('Please login or register to purchase a plan.');
+                        showAuthModal('login');
+                    } else {
+                        const price = card.dataset.price;
+                        paymentModal.innerHTML = `
+                            <div class="modal-content">
+                                <span class="modal-close-button">&times;</span>
+                                <div class="bkash-header"><img id="payment-banner-img" src="${paymentBannerUrl}"></div>
+                                <div class="bkash-body">
+                                    <div class="bkash-amount">৳ ${price}</div>
+                                    <div class="bkash-pink-box">
+                                        <h3>ট্রানজেকশন আইডি দিন</h3>
+                                        <form id="verify-payment-form">
+                                            <input type="text" id="trx-id" placeholder="Transaction ID" required>
+                                            <ul class="bkash-instructions">
+                                                <li>• আপনার বিকাশ অ্যাপে যান।</li>
+                                                <li>• "Send Money" অপশনটি নির্বাচন করুন।</li>
+                                                <li class="bkash-number-copy"><span>${paymentNumber}</span><button type="button" id="copy-bkash-btn">Copy</button></li>
+                                                <li>• উপরে দেওয়া নম্বরে ৳ ${price} টাকা পাঠান।</li>
+                                                <li>• সফলভাবে টাকা পাঠানোর পর, আপনি একটি ১০ অক্ষরের ট্রানজেকশন আইডি (TrxID) পাবেন।</li>
+                                                <li>• সেই ট্রানজেকশন আইডিটি উপরের বক্সে প্রবেশ করান।</li>
+                                                <li>• এরপর "VERIFY" বাটনে ক্লিক করুন।</li>
+                                            </ul>
+                                            <button type="submit" class="verify-button">VERIFY</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>`;
+                        paymentModal.style.display = 'block';
+                        // After showing the modal, ensure the content scrolls to the top
+                        const modalContentElement = paymentModal.querySelector('.modal-content');
+                        if (modalContentElement) {
+                            modalContentElement.scrollTop = 0;
+                        }
+
+                        paymentModal.querySelector('.modal-close-button').onclick = () => paymentModal.style.display = 'none';
+                        paymentModal.querySelector('#copy-bkash-btn').onclick = () => { navigator.clipboard.writeText(paymentNumber); alert('Number Copied!'); };
+                        document.getElementById('verify-payment-form').onsubmit = e => {
+                            e.preventDefault();
+                            const trxId = document.getElementById('trx-id').value;
+                            if(trxId) {
+                                database.ref('pending_payments').push({ userEmail: getCurrentUser(), plan: card.dataset.plan, price: price, trxId: trxId, timestamp: Date.now() });
+                                alert('Verification request sent. Admin will review and add tokens shortly.');
+                                paymentModal.style.display = 'none';
+                            }
+                        };
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
